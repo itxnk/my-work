@@ -1,0 +1,6 @@
+#include <iostream>
+using namespace std;
+int main(){
+
+cout<<"Hi sir this is me nk"<<endl;
+}
