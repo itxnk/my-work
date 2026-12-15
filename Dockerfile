@@ -4,6 +4,8 @@ WORKDIR /app
 
 COPY nk.cpp .
 
-RUN g++ nk.cpp -o nk
+RUN g++ -std=c++17 -O2 -Wall -Wextra nk.cpp -o nk
 
-CMD ["tail", "-f", "/dev/null"]
+EXPOSE 8080
+
+CMD ["./nk"]
