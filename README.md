@@ -1,10 +1,31 @@
-# NK C++ Website + Docker + Kubernetes
+# NK Data Manager Website
 
-A small C++ web server that displays an NK welcome page on port **8080**.
+A responsive data-entry website built with **HTML, CSS and JavaScript**. It lets you add, view, search, edit and delete records in a table, and export records to CSV.
 
-## 1. Run with Docker
+## Features
 
-Build the image:
+- Add records with name, email, department and status.
+- View records in a table.
+- Search records.
+- Edit and delete records.
+- Export all records to a CSV file.
+- Save records in the browser using localStorage.
+
+> **Storage note:** This version is frontend-only. Records are saved in the current browser on the current device. They are not sent to a backend or database and will not automatically appear on another device.
+
+## 1. Open locally
+
+Open `index.html` in your browser, or start a simple local web server:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then visit http://localhost:8000.
+
+## 2. Run with Docker
+
+Build the Nginx image:
 
 ```bash
 docker build -t nk:latest .
@@ -13,53 +34,42 @@ docker build -t nk:latest .
 Run it:
 
 ```bash
-docker run --rm -p 8080:8080 --name nk-website nk:latest
+docker run --rm -d --name nk-website -p 8080:80 nk:latest
 ```
 
-Open http://localhost:8080 in your browser.
+Open http://localhost:8080.
 
-## 2. Run on Minikube
+Stop the container:
 
-Build the image on your computer:
+```bash
+docker stop nk-website
+```
+
+## 3. Run on Minikube
+
+Build and load the image:
 
 ```bash
 docker build -t nk:latest .
-```
-
-Copy the image into Minikube:
-
-```bash
 minikube image load nk:latest
 ```
 
-Deploy the Kubernetes files:
+Apply the Kubernetes manifests:
 
 ```bash
 kubectl apply -f k8s/
-kubectl get pods
-kubectl get services
+kubectl rollout status deployment/nk-app
+kubectl get pods,services
 ```
 
-Open the website:
+Open the service:
 
 ```bash
 minikube service nk-service --url
 ```
 
-If that command prints a URL, open it in your browser. Keep that command's terminal open if it creates a tunnel. On a setup where the Minikube IP is directly reachable, you can also use:
+Keep the terminal open if Minikube creates a tunnel.
 
-```
-http://$(minikube ip):30080
-```
+## 4. CI
 
-## 3. Simple CI
-
-GitHub Actions runs when code is pushed or a pull request is opened/updated:
-
-1. Downloads the repository code.
-2. Compiles `nk.cpp`.
-3. Starts the web server.
-4. Sends an HTTP request with `curl`.
-5. Checks that the page contains **Hello! This is NK.**
-
-A green CI check means the C++ website compiled and returned the expected page. This workflow tests the application; it does not publish a Docker image.
+GitHub Actions checks that the website contains its expected UI elements and builds the Docker image. It does not publish the image to a container registry.
