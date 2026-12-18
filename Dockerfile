@@ -1,11 +1,9 @@
-FROM gcc:latest
+FROM nginx:alpine
 
-WORKDIR /app
+WORKDIR /usr/share/nginx/html
 
-COPY nk.cpp .
+COPY index.html ./index.html
 
-RUN g++ -std=c++17 -O2 -Wall -Wextra nk.cpp -o nk
+EXPOSE 80
 
-EXPOSE 8080
-
-CMD ["./nk"]
+CMD ["nginx", "-g", "daemon off;"]
