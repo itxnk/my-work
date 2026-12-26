@@ -1,0 +1,31 @@
+name: PR Branch Policy
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  branch-policy:
+    name: PR Branch Policy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce feature-to-nk-to-main flow
+        env:
+          SOURCE: ${{ github.event.pull_request.head.ref }}
+          TARGET: ${{ github.event.pull_request.base.ref }}
+        run: |
+          echo "Source branch: $SOURCE"
+          echo "Target branch: $TARGET"
+
+          if [[ "$TARGET" == "nk" && "$SOURCE" == feature/* ]]; then
+            echo "Allowed: feature branch -> nk"
+          elif [[ "$TARGET" == "main" && "$SOURCE" == "nk" ]]; then
+            echo "Allowed: nk -> main"
+          else
+            echo "::error::Invalid PR branch flow."
+            echo "Allowed flows: feature/* -> nk, and nk -> main."
+            exit 1
+          fi

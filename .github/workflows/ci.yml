@@ -1,19 +1,34 @@
-name: C++ CI
+name: NK Website CI
 
 on:
   push:
   pull_request:
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout code
+      - name: Get the code
         uses: actions/checkout@v4
 
-      - name: Compile C++ code
-        run: g++ nk.cpp -o nk
+      - name: Check website files
+        run: |
+          test -s index.html
+          grep -q "Data Manager" index.html
+          grep -q "recordForm" index.html
+          grep -q "Export CSV" index.html
 
-      - name: Run application
-        run: ./nk
+      - name: Build Docker image
+        run: docker build -t nk-website:test .
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+
+      - name: Validate Helm chart
+        run: |
+          helm lint ./helm/nk-app
+          helm template nk-app ./helm/nk-app > /tmp/nk-app-rendered.yaml
+          grep -q "kind: Deployment" /tmp/nk-app-rendered.yaml
+          grep -q "kind: Service" /tmp/nk-app-rendered.yaml
