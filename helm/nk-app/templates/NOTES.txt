@@ -1,0 +1,7 @@
+NK Data Manager has been deployed.
+
+Check the resources:
+  kubectl get pods,svc -n {{ .Release.Namespace }}
+
+For a local Minikube NodePort service:
+  minikube service {{ include "nk-app.fullname" . }} -n {{ .Release.Namespace }} --url
