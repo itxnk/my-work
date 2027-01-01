@@ -136,6 +136,39 @@ The initial username is `admin`. Change the password after the first login.
 
 > **Local image note:** The chart defaults to `nk:latest` with `IfNotPresent`, suitable for the local Minikube image loaded above. For a different Kubernetes cluster, publish the image to a container registry and set `image.repository` and `image.tag` in the Helm values. A cluster outside your laptop cannot use an image that exists only in your local Minikube/Docker image store.
 
-## 6. CI
+## 6. Create a multi-node Minikube cluster with Terraform
+
+Terraform creates a separate Minikube profile named `my-work-tf` with two Kubernetes nodes. Your existing default Minikube cluster is not changed.
+
+From the repository root:
+
+```bash
+cd infra/terraform
+terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan
+terraform apply
+```
+
+Then return to the repository root, build and load the image into the new cluster, and install three application replicas with Helm:
+
+```bash
+cd ../..
+docker build -t nk:latest .
+minikube image load -p my-work-tf nk:latest
+helm upgrade --install nk-app ./helm/nk-app \
+  --kube-context my-work-tf \
+  --namespace nk-app --create-namespace \
+  --set replicaCount=3
+kubectl --context=my-work-tf get nodes -o wide
+kubectl --context=my-work-tf get pods -n nk-app -o wide
+```
+
+Terraform creates the two-node cluster. Helm installs three application replicas. The chart asks Kubernetes Scheduler to balance those Pods across the nodes using a topology-spread preference. See [infra/terraform/README.md](infra/terraform/README.md) for the architecture, details and cleanup steps.
+
+To remove only this separate learning cluster, uninstall its Helm release and run `terraform destroy` from `infra/terraform`. This does not delete your default Minikube profile.
+
+## 7. CI
 
 GitHub Actions checks the website's expected UI elements, builds the Docker image, and runs `helm lint` and `helm template` against the chart.
