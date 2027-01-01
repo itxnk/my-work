@@ -12,7 +12,7 @@ jobs:
     name: PR Branch Policy
     runs-on: ubuntu-latest
     steps:
-      - name: Enforce feature-to-nk-to-main flow
+      - name: Enforce feature-to-develop-to-main flow
         env:
           SOURCE: ${{ github.event.pull_request.head.ref }}
           TARGET: ${{ github.event.pull_request.base.ref }}
@@ -20,12 +20,12 @@ jobs:
           echo "Source branch: $SOURCE"
           echo "Target branch: $TARGET"
 
-          if [[ "$TARGET" == "nk" && "$SOURCE" == feature/* ]]; then
-            echo "Allowed: feature branch -> nk"
-          elif [[ "$TARGET" == "main" && "$SOURCE" == "nk" ]]; then
-            echo "Allowed: nk -> main"
+          if [[ "$TARGET" == "develop" && "$SOURCE" == feature/* ]]; then
+            echo "Allowed: feature branch -> develop"
+          elif [[ "$TARGET" == "main" && "$SOURCE" == "develop" ]]; then
+            echo "Allowed: develop -> main"
           else
             echo "::error::Invalid PR branch flow."
-            echo "Allowed flows: feature/* -> nk, and nk -> main."
+            echo "Allowed flows: feature/* -> develop, and develop -> main."
             exit 1
           fi
