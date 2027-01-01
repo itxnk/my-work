@@ -72,7 +72,7 @@ helm upgrade --install nk-app ./helm/nk-app \
   --set replicaCount=3
 ```
 
-This asks Helm to install the chart with three application replicas. Kubernetes Scheduler chooses a suitable node for each Pod.
+This asks Helm to install the chart with three application replicas. The chart includes a topology-spread preference on the node hostname, so the Scheduler tries to balance matching Pods across the two nodes (for example, two Pods on one node and one on the other). This is a preference, not a guarantee.
 
 Check where the Pods landed:
 
@@ -81,7 +81,7 @@ kubectl --context=my-work-tf get pods -n nk-app -o wide
 kubectl --context=my-work-tf get deployments,services -n nk-app
 ```
 
-With two nodes, Pods may be spread across both, but Kubernetes does not guarantee an even split unless you configure scheduling rules. Three replicas also do not guarantee high availability if both nodes are on the same physical laptop.
+Check the NODE column in the output to see the placement. The chart's topology-spread rule asks Kubernetes to keep the replica counts balanced across eligible nodes. Both nodes still run on the same physical laptop, so this is a learning exercise rather than true hardware high availability.
 
 ## 5. Open the website
 
