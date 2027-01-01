@@ -165,7 +165,7 @@ kubectl --context=my-work-tf get nodes -o wide
 kubectl --context=my-work-tf get pods -n nk-app -o wide
 ```
 
-Terraform creates the cluster. Kubernetes Scheduler chooses which node runs each Pod. Helm installs the application chart. See [infra/terraform/README.md](infra/terraform/README.md) for the architecture, details and cleanup steps.
+Terraform creates the two-node cluster. Helm installs three application replicas. The chart asks Kubernetes Scheduler to balance those Pods across the nodes using a topology-spread preference. See [infra/terraform/README.md](infra/terraform/README.md) for the architecture, details and cleanup steps.
 
 To remove only this separate learning cluster, uninstall its Helm release and run `terraform destroy` from `infra/terraform`. This does not delete your default Minikube profile.
 
