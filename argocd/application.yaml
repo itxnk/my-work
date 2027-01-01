@@ -7,7 +7,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/itxnk/my-work.git
-    targetRevision: nk
+    targetRevision: develop
     path: helm/nk-app
     helm:
       releaseName: nk-app
