@@ -13,6 +13,14 @@ service:
 
 containerPort: 80
 
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi
+
 probes:
   readiness:
     initialDelaySeconds: 2

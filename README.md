@@ -29,7 +29,9 @@ python3 -m http.server 8000
 
 Visit http://localhost:8000.
 
-## 2. Run with Docker
+## 2. Run with Docker CLI
+
+Build the image and run a container directly:
 
 ```bash
 docker build -t nk:latest .
@@ -38,7 +40,24 @@ docker run --rm -d --name nk-website -p 8081:80 nk:latest
 
 Visit http://localhost:8081. Stop it with `docker stop nk-website`.
 
-## 3. Run with plain Kubernetes manifests
+## 3. Run with Docker Compose
+
+The `docker-compose.yml` file defines the website service, its container name, port mapping and health check. From the repository root, run:
+
+```bash
+docker compose up -d --build
+docker compose ps
+```
+
+Visit http://localhost:8081. Stop and remove the Compose container with:
+
+```bash
+docker compose down
+```
+
+Compose uses the same Dockerfile and image as the Docker CLI example. Use either the direct `docker run` command or Docker Compose to manage this container; do not start both with the same container name and host port.
+
+## 4. Run with plain Kubernetes manifests
 
 Build the image and make it available inside Minikube:
 
@@ -50,13 +69,13 @@ kubectl rollout status deployment/nk-app
 kubectl get pods,services
 ```
 
-The Service is a NodePort on 30080. Open it with:
+The Deployment requests 50m CPU and 64Mi memory per Pod, with limits of 250m CPU and 128Mi memory. The Service is a NodePort on 30080. Open it with:
 
 ```bash
 minikube service nk-service --url
 ```
 
-## 4. Run with Helm
+## 5. Run with Helm
 
 The Helm chart in `helm/nk-app` packages the same Deployment and Service. It is an alternative to applying the raw `k8s/` YAML files; do not install both versions at the same time because they manage similar workloads.
 
@@ -70,7 +89,7 @@ kubectl get pods,services -n nk-app
 minikube service nk-app -n nk-app --url
 ```
 
-Change settings such as replicas, image tag or service type in `helm/nk-app/values.yaml`, or override them with `--set`.
+Change settings such as replicas, image tag, service type or resource requests/limits in `helm/nk-app/values.yaml`, or override them with `--set`.
 
 Remove the Helm release:
 
@@ -78,7 +97,7 @@ Remove the Helm release:
 helm uninstall nk-app -n nk-app
 ```
 
-## 5. Deploy with Argo CD (GitOps)
+## 6. Deploy with Argo CD (GitOps)
 
 Argo CD watches the Git repository and keeps the Kubernetes application aligned with the Helm chart in Git. The Application definition is in `argocd/application.yaml`; it tracks the `develop` branch and reads the chart at `helm/nk-app`.
 
@@ -136,6 +155,34 @@ The initial username is `admin`. Change the password after the first login.
 
 > **Local image note:** The chart defaults to `nk:latest` with `IfNotPresent`, suitable for the local Minikube image loaded above. For a different Kubernetes cluster, publish the image to a container registry and set `image.repository` and `image.tag` in the Helm values. A cluster outside your laptop cannot use an image that exists only in your local Minikube/Docker image store.
 
-## 6. CI
+## 7. Create a multi-node Minikube cluster with Terraform
+
+The Terraform configuration in `infra/terraform` creates a separate Minikube profile named `my-work-tf` with two nodes. It leaves your default Minikube profile untouched.
+
+```bash
+cd infra/terraform
+terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan
+terraform apply
+```
+
+Review the plan before applying. After the cluster is ready, return to the repository root, load the image and deploy the chart:
+
+```bash
+cd ../..
+docker build -t nk:latest .
+minikube image load -p my-work-tf nk:latest
+helm upgrade --install nk-app ./helm/nk-app \
+  --kube-context my-work-tf --namespace nk-app --create-namespace \
+  --set replicaCount=3
+kubectl --context=my-work-tf get nodes -o wide
+kubectl --context=my-work-tf get pods -n nk-app -o wide
+```
+
+Terraform creates the cluster; Kubernetes Scheduler places the Pods. See `infra/terraform/README.md` for details and cleanup steps.
+
+## 8. CI
 
 GitHub Actions checks the website's expected UI elements, builds the Docker image, and runs `helm lint` and `helm template` against the chart.
