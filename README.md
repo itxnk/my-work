@@ -13,10 +13,10 @@ A responsive, frontend-only data-entry website built with HTML, CSS and JavaScri
 
 ## Branch workflow
 
-Use `nk` as the integration branch. Feature branches must be merged into `nk` first. After changes are reviewed and tested on `nk`, open a separate pull request from `nk` into `main`.
+Use `develop` as the integration branch. Feature branches must be merged into `develop` first. After changes are reviewed and tested on `develop`, open a separate pull request from `develop` into `main`.
 
 ```text
-feature/<name>  ->  nk  ->  main
+feature/<name>  ->  develop  ->  main
 ```
 
 ## 1. Run locally
@@ -80,7 +80,7 @@ helm uninstall nk-app -n nk-app
 
 ## 5. Deploy with Argo CD (GitOps)
 
-Argo CD watches the Git repository and keeps the Kubernetes application aligned with the Helm chart in Git. The Application definition is in `argocd/application.yaml`; it tracks the `nk` branch and reads the chart at `helm/nk-app`.
+Argo CD watches the Git repository and keeps the Kubernetes application aligned with the Helm chart in Git. The Application definition is in `argocd/application.yaml`; it tracks the `develop` branch and reads the chart at `helm/nk-app`.
 
 First, start Minikube and make the local image available:
 
@@ -97,7 +97,7 @@ kubectl apply -n argocd --server-side=true -f https://raw.githubusercontent.com/
 kubectl wait --for=condition=Available deployment --all -n argocd --timeout=300s
 ```
 
-Once the Argo CD configuration is present on the `nk` branch, register the application:
+Once the Argo CD configuration is present on the `develop` branch, register the application:
 
 ```bash
 kubectl apply -f argocd/application.yaml
@@ -128,11 +128,11 @@ The initial username is `admin`. Change the password after the first login.
 
 ### How the GitOps flow works
 
-1. Merge a feature branch into `nk` after review.
-2. Argo CD detects the updated `nk` branch.
+1. Merge a feature branch into `develop` after review.
+2. Argo CD detects the updated `develop` branch.
 3. Argo CD renders the Helm chart and compares it with the live cluster.
 4. Automated sync applies the desired state; pruning removes resources deleted from Git, and self-heal corrects manual drift.
-5. After testing on `nk`, promote the tested changes to `main` with a separate pull request.
+5. After testing on `develop`, promote the tested changes to `main` with a separate pull request.
 
 > **Local image note:** The chart defaults to `nk:latest` with `IfNotPresent`, suitable for the local Minikube image loaded above. For a different Kubernetes cluster, publish the image to a container registry and set `image.repository` and `image.tag` in the Helm values. A cluster outside your laptop cannot use an image that exists only in your local Minikube/Docker image store.
 
