@@ -14,6 +14,14 @@ spec:
       labels:
         {{- include "nk-app.selectorLabels" . | nindent 8 }}
     spec:
+      # Prefer balancing replicas across Minikube/Kubernetes nodes.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              {{- include "nk-app.selectorLabels" . | nindent 14 }}
       containers:
         - name: nk-container
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
