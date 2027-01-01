@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: devops-tools-service
+  namespace: devops
+spec:
+  type: ClusterIP
+  selector:
+    app: devops-tools
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
